@@ -1,5 +1,6 @@
 package com.flowledger.model;
 
+import org.hibernate.annotations.GenericGenerator;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,9 +16,10 @@ public class Approval {
     }
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "approval_id")
-    private Long approvalId;
+    @GeneratedValue(generator = "uuid2")
+    @GenericGenerator(name = "uuid2", strategy = "org.hibernate.id.UUIDGenerator")
+    @Column(name = "approval_id", length = 36)
+    private String approvalId;
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false)
@@ -52,14 +54,13 @@ public class Approval {
     }
     
     // Getters and Setters
-    public Long getApprovalId() {
-        return approvalId;
-    }
+        public String getApprovalId() {
+            return approvalId;
+        }
     
-    public void setApprovalId(Long approvalId) {
-        this.approvalId = approvalId;
-    }
-    
+        public void setApprovalId(String approvalId) {
+            this.approvalId = approvalId;
+        }    
     public WorkflowTask getTask() {
         return task;
     }

@@ -11,7 +11,7 @@ import java.util.List;
 public interface AuditLogRepository extends JpaRepository<AuditLog, String> {
     
     @Query("SELECT a FROM AuditLog a JOIN FETCH a.performedBy WHERE a.performedBy.userId = ?1 ORDER BY a.performedAt DESC")
-    List<AuditLog> findByPerformedByUserId(Long userId);
+    List<AuditLog> findByPerformedByUserId(String userId);
     
     @Query("SELECT a FROM AuditLog a WHERE a.entityType = ?1 AND a.entityId = ?2 ORDER BY a.performedAt DESC")
     List<AuditLog> findByEntityNameAndEntityId(String entityName, String entityId);

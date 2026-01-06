@@ -21,9 +21,9 @@ public class AuditLogService {
     @Autowired
     private UserRepository userRepository;
 
-    public void logAction(String entityName, String entityId, String action, Long performedByUserId) {
+    public void logAction(String entityName, String entityId, String action, String performedByUserId) {
         try {
-            User performedBy = userRepository.findById(String.valueOf(performedByUserId))
+            User performedBy = userRepository.findById(performedByUserId)
                     .orElseThrow(() -> new RuntimeException("User not found with id: " + performedByUserId));
 
             AuditLog auditLog = new AuditLog(entityName, entityId, action, performedBy);
@@ -40,7 +40,7 @@ public class AuditLogService {
     }
 
     @Transactional(readOnly = true)
-    public List<AuditLog> getAuditLogsByUser(Long userId) {
+    public List<AuditLog> getAuditLogsByUser(String userId) {
         return auditLogRepository.findByPerformedByUserId(userId);
     }
 

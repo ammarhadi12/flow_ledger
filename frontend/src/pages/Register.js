@@ -25,7 +25,7 @@ function Register() {
   const [success, setSuccess] = useState('');
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
-  
+
   const {
     register,
     handleSubmit,
@@ -34,7 +34,7 @@ function Register() {
     formState: { errors },
   } = useForm({
     defaultValues: {
-      roleId: '', // Add default value to prevent uncontrolled to controlled warning
+      roleName: 'EMPLOYEE', // Default role
     },
   });
 
@@ -139,7 +139,7 @@ function Register() {
                   },
                 })}
               />
-              
+
               <TextField
                 margin="normal"
                 required
@@ -163,23 +163,23 @@ function Register() {
                 })}
               />
 
-              <FormControl fullWidth margin="normal" error={!!errors.roleId}>
+              <FormControl fullWidth margin="normal" error={!!errors.roleName}>
                 <InputLabel>Role</InputLabel>
                 <Controller
-                  name="roleId"
+                  name="roleName"
                   control={control}
                   rules={{ required: 'Role is required' }}
                   render={({ field }) => (
                     <Select {...field} label="Role">
-                      <MenuItem value={1}>Admin</MenuItem>
-                      <MenuItem value={2}>Manager</MenuItem>
-                      <MenuItem value={3}>Employee</MenuItem>
+                      <MenuItem value="ADMIN">Admin</MenuItem>
+                      <MenuItem value="MANAGER">Manager</MenuItem>
+                      <MenuItem value="EMPLOYEE">Employee</MenuItem>
                     </Select>
                   )}
                 />
-                {errors.roleId && (
+                {errors.roleName && (
                   <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 1.5 }}>
-                    {errors.roleId.message}
+                    {errors.roleName.message}
                   </Typography>
                 )}
               </FormControl>

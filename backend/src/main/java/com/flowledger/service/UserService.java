@@ -43,8 +43,13 @@ public class UserService {
         }
         
         // Get role
-        Role role = roleRepository.findById(userRequest.getRoleId())
-                .orElseThrow(() -> new RuntimeException("Role not found with id: " + userRequest.getRoleId()));
+        String roleName = userRequest.getRoleName();
+        if (roleName == null || roleName.isEmpty()) {
+            roleName = "EMPLOYEE";
+        }
+        
+        Role role = roleRepository.findByRoleName(roleName)
+                .orElseThrow(() -> new RuntimeException("Role not found with name: " + userRequest.getRoleName()));
         
         // Create user
         User user = new User(
@@ -58,7 +63,7 @@ public class UserService {
         
         // Audit log
         if (performedByUserId != null) {
-            auditLogService.logAction("USER", String.valueOf(savedUser.getUserId()), "CREATE", Long.parseLong(performedByUserId));
+            auditLogService.logAction("USER", String.valueOf(savedUser.getUserId()), "CREATE", performedByUserId);
         }
         
         return convertToUserResponse(savedUser);
@@ -118,9 +123,9 @@ public class UserService {
         }
         
         // Update role if changed
-        if (!user.getRole().getRoleId().equals(userRequest.getRoleId())) {
-            Role newRole = roleRepository.findById(userRequest.getRoleId())
-                    .orElseThrow(() -> new RuntimeException("Role not found with id: " + userRequest.getRoleId()));
+        if (userRequest.getRoleName() != null && !user.getRole().getRoleName().equals(userRequest.getRoleName())) {
+            Role newRole = roleRepository.findByRoleName(userRequest.getRoleName())
+                    .orElseThrow(() -> new RuntimeException("Role not found with name: " + userRequest.getRoleName()));
             user.setRole(newRole);
         }
         
@@ -128,7 +133,7 @@ public class UserService {
         
         // Audit log
         if (performedByUserId != null) {
-            auditLogService.logAction("USER", String.valueOf(savedUser.getUserId()), "UPDATE", Long.parseLong(performedByUserId));
+            auditLogService.logAction("USER", String.valueOf(savedUser.getUserId()), "UPDATE", performedByUserId);
         }
         
         return convertToUserResponse(savedUser);
@@ -142,7 +147,7 @@ public class UserService {
         
         // Audit log
         if (performedByUserId != null) {
-            auditLogService.logAction("USER", String.valueOf(user.getUserId()), "DELETE", Long.parseLong(performedByUserId));
+            auditLogService.logAction("USER", String.valueOf(user.getUserId()), "DELETE", performedByUserId);
         }
     }
     
@@ -152,7 +157,7 @@ private UserResponse convertToUserResponse(User user) {
             user.getUsername(),
             user.getEmail(),
             user.getRole().getRoleName(),
-            Long.parseLong(user.getRole().getRoleId()),
+            user.getRole().getRoleId(),
             user.getCreatedAt()
     );
 }

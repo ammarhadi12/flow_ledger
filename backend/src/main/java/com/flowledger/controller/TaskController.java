@@ -21,10 +21,21 @@ public class TaskController {
     private TaskService taskService;
     
     @GetMapping("/{taskId}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER') or #taskId == authentication.principal.userId")
-    public ResponseEntity<TaskResponse> getTaskById(@PathVariable Long taskId) {
+    public ResponseEntity<TaskResponse> getTaskById(@PathVariable String taskId) {
         try {
             TaskResponse task = taskService.getTaskById(taskId);
+            
+            // Security check
+            String currentUserId = getCurrentUserId();
+            if (currentUserId == null) {
+                return ResponseEntity.status(401).build();
+            }
+            
+            boolean isAssignedUser = task.getAssignedTo() != null && task.getAssignedTo().equals(currentUserId);
+            if (!isAdminOrManager() && !isAssignedUser) {
+                return ResponseEntity.status(403).build();
+            }
+            
             return ResponseEntity.ok(task);
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
@@ -32,9 +43,12 @@ public class TaskController {
     }
     
     @GetMapping("/workflow/{workflowId}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
     public ResponseEntity<List<TaskResponse>> getTasksByWorkflow(@PathVariable String workflowId) {
         try {
+            if (!isAdminOrManager()) {
+                return ResponseEntity.status(403).build();
+            }
+            
             List<TaskResponse> tasks = taskService.getTasksByWorkflow(workflowId);
             return ResponseEntity.ok(tasks);
         } catch (Exception e) {
@@ -42,21 +56,32 @@ public class TaskController {
         }
     }
     
-    @GetMapping("/assigned/{userId}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER') or #userId == authentication.principal.userId")
+    @GetMapping("/user/{userId}")
     public ResponseEntity<List<TaskResponse>> getTasksByAssignedUser(@PathVariable String userId) {
         try {
+            String currentUserId = getCurrentUserId();
+            if (currentUserId == null) {
+                return ResponseEntity.status(401).build();
+            }
+            
+            if (!isAdminOrManager() && !userId.equals(currentUserId)) {
+                return ResponseEntity.status(403).build();
+            }
+            
             List<TaskResponse> tasks = taskService.getTasksByAssignedUser(userId);
             return ResponseEntity.ok(tasks);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().build(); // 400
         }
     }
     
     @GetMapping("/status/{status}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
     public ResponseEntity<List<TaskResponse>> getTasksByStatus(@PathVariable String status) {
         try {
+            if (!isAdminOrManager()) {
+                return ResponseEntity.status(403).build();
+            }
+            
             WorkflowTask.TaskStatus taskStatus = WorkflowTask.TaskStatus.valueOf(status.toUpperCase());
             List<TaskResponse> tasks = taskService.getTasksByStatus(taskStatus);
             return ResponseEntity.ok(tasks);
@@ -70,7 +95,7 @@ public class TaskController {
         try {
             String currentUserId = getCurrentUserId();
             if (currentUserId == null) {
-                return ResponseEntity.badRequest().build();
+                return ResponseEntity.status(401).build(); // Unauthorized if no user found
             }
             List<TaskResponse> tasks = taskService.getTasksByAssignedUser(currentUserId);
             return ResponseEntity.ok(tasks);
@@ -80,9 +105,12 @@ public class TaskController {
     }
     
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
     public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody TaskRequest taskRequest) {
         try {
+            if (!isAdminOrManager()) {
+                return ResponseEntity.status(403).build();
+            }
+            
             // Get current user ID for audit logging
             String currentUserId = getCurrentUserId();
             TaskResponse task = taskService.createTask(taskRequest, currentUserId);
@@ -94,10 +122,26 @@ public class TaskController {
     }
     
     @PutMapping("/{taskId}/status")
-    public ResponseEntity<TaskResponse> updateTaskStatus(@PathVariable Long taskId, @RequestParam String status) {
+    public ResponseEntity<TaskResponse> updateTaskStatus(@PathVariable String taskId, @RequestParam String status) {
         try {
-            WorkflowTask.TaskStatus taskStatus = WorkflowTask.TaskStatus.valueOf(status.toUpperCase());
+            // Anyone can update status if they have access to the task? 
+            // Usually only assigned user or admin/manager. 
+            // For now, let's keep it open or check assignment.
+            // Matching logic with getTaskById for consistency
+            
             String currentUserId = getCurrentUserId();
+            if (currentUserId == null) {
+                 return ResponseEntity.status(401).build();
+            }
+
+            TaskResponse existingTask = taskService.getTaskById(taskId);
+            boolean isAssignedUser = existingTask.getAssignedTo() != null && existingTask.getAssignedTo().equals(currentUserId);
+            
+            if (!isAdminOrManager() && !isAssignedUser) {
+                return ResponseEntity.status(403).build();
+            }
+
+            WorkflowTask.TaskStatus taskStatus = WorkflowTask.TaskStatus.valueOf(status.toUpperCase());
             TaskResponse task = taskService.updateTaskStatus(taskId, taskStatus, currentUserId);
             return ResponseEntity.ok(task);
         } catch (Exception e) {
@@ -107,9 +151,12 @@ public class TaskController {
     }
     
     @DeleteMapping("/{taskId}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
-    public ResponseEntity<String> deleteTask(@PathVariable Long taskId) {
+    public ResponseEntity<String> deleteTask(@PathVariable String taskId) {
         try {
+            if (!isAdminOrManager()) {
+                 return ResponseEntity.status(403).build();
+            }
+            
             String currentUserId = getCurrentUserId();
             taskService.deleteTask(taskId, currentUserId);
             return ResponseEntity.ok("Task deleted successfully");
@@ -120,11 +167,29 @@ public class TaskController {
     
     private String getCurrentUserId() {
         try {
-            // This would normally be extracted from the authentication token
-            // For now, we'll return null which means no audit logging for the operation
+            org.springframework.security.core.Authentication authentication = 
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            
+            if (authentication != null && authentication.getPrincipal() instanceof com.flowledger.security.UserPrincipal) {
+                return ((com.flowledger.security.UserPrincipal) authentication.getPrincipal()).getUserId();
+            }
             return null;
         } catch (Exception e) {
             return null;
+        }
+    }
+    
+    private boolean isAdminOrManager() {
+        try {
+            org.springframework.security.core.Authentication authentication = 
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            
+            if (authentication == null) return false;
+            
+            return authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
+        } catch (Exception e) {
+            return false;
         }
     }
 }

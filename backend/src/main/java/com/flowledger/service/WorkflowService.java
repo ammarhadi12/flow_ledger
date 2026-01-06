@@ -59,7 +59,7 @@ public class WorkflowService {
         
         // Audit log
         if (performedByUserId != null) {
-            auditLogService.logAction("WORKFLOW", String.valueOf(savedWorkflow.getWorkflowId()), "CREATE", performedByUserId);
+            auditLogService.logAction("WORKFLOW", String.valueOf(savedWorkflow.getWorkflowId()), "CREATE", performedByUserId.toString());
         }
         
         return convertToWorkflowResponse(savedWorkflow);
@@ -93,7 +93,7 @@ public class WorkflowService {
                 .collect(Collectors.toList());
     }
     
-    public void deleteWorkflow(String workflowId, Long performedByUserId) {
+    public void deleteWorkflow(String workflowId, String performedByUserId) {
         Workflow workflow = workflowRepository.findById(workflowId)
                 .orElseThrow(() -> new RuntimeException("Workflow not found with id: " + workflowId));
         
@@ -128,9 +128,9 @@ public class WorkflowService {
     private com.flowledger.dto.TaskResponse convertToTaskResponse(WorkflowTask task) {
         com.flowledger.dto.TaskResponse response = new com.flowledger.dto.TaskResponse(
                 task.getTaskId(),
-                task.getWorkflow().getWorkflowId(),
+                String.valueOf(task.getWorkflow().getWorkflowId()),
                 task.getTaskName(),
-                task.getAssignedTo() != null ? String.valueOf(task.getAssignedTo().getUserId()) : null,
+                task.getAssignedTo() != null ? task.getAssignedTo().getUserId().toString() : null,
                 task.getAssignedTo() != null ? task.getAssignedTo().getUsername() : null,
                 task.getStepOrder(),
                 task.getStatus().name(),
@@ -153,7 +153,7 @@ public class WorkflowService {
                 approval.getApprovalId(),
                 approval.getTask().getTaskId(),
                 approval.getTask().getTaskName(),
-                approval.getApprovedBy().getUserId(),
+                approval.getApprovedBy().getUserId().toString(),
                 approval.getApprovedBy().getUsername(),
                 approval.getApprovalStatus().name(),
                 approval.getComments(),

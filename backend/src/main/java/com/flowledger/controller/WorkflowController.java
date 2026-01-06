@@ -83,7 +83,7 @@ public class WorkflowController {
         try {
             // Get current user ID for audit logging
             Long currentUserId = getCurrentUserId();
-            workflowService.deleteWorkflow(workflowId, currentUserId);
+            workflowService.deleteWorkflow(workflowId, currentUserId != null ? currentUserId.toString() : null);
             return ResponseEntity.ok("Workflow deleted successfully");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error: " + e.getMessage());

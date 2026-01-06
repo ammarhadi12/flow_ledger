@@ -1,5 +1,6 @@
 package com.flowledger.model;
 
+import org.hibernate.annotations.GenericGenerator;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,9 +17,10 @@ public class WorkflowTask {
     }
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "task_id")
-    private Long taskId;
+    @GeneratedValue(generator = "uuid2")
+    @GenericGenerator(name = "uuid2", strategy = "org.hibernate.id.UUIDGenerator")
+    @Column(name = "task_id", length = 36)
+    private String taskId;
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "workflow_id", nullable = false)
@@ -65,14 +67,13 @@ public class WorkflowTask {
     }
     
     // Getters and Setters
-    public Long getTaskId() {
-        return taskId;
-    }
+        public String getTaskId() {
+            return taskId;
+        }
     
-    public void setTaskId(Long taskId) {
-        this.taskId = taskId;
-    }
-    
+        public void setTaskId(String taskId) {
+            this.taskId = taskId;
+        }    
     public Workflow getWorkflow() {
         return workflow;
     }

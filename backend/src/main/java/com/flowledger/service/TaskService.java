@@ -54,14 +54,14 @@ public class TaskService {
         
         // Audit log
         if (performedByUserId != null) {
-            auditLogService.logAction("TASK", String.valueOf(savedTask.getTaskId()), "CREATE", Long.parseLong(performedByUserId));
+            auditLogService.logAction("TASK", savedTask.getTaskId(), "CREATE", performedByUserId);
         }
         
         return convertToTaskResponse(savedTask);
     }
     
     @Transactional(readOnly = true)
-    public TaskResponse getTaskById(Long taskId) {
+    public TaskResponse getTaskById(String taskId) {
         WorkflowTask task = taskRepository.findByTaskIdWithDetails(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + taskId));
         return convertToTaskResponse(task);
@@ -88,7 +88,7 @@ public class TaskService {
                 .collect(Collectors.toList());
     }
     
-    public TaskResponse updateTaskStatus(Long taskId, WorkflowTask.TaskStatus status, String performedByUserId) {
+    public TaskResponse updateTaskStatus(String taskId, WorkflowTask.TaskStatus status, String performedByUserId) {
         WorkflowTask task = taskRepository.findByTaskIdWithDetails(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + taskId));
         
@@ -97,13 +97,13 @@ public class TaskService {
         
         // Audit log
         if (performedByUserId != null) {
-            auditLogService.logAction("TASK", String.valueOf(taskId), "UPDATE_STATUS", Long.parseLong(performedByUserId));
+            auditLogService.logAction("TASK", taskId, "UPDATE_STATUS", performedByUserId);
         }
         
         return convertToTaskResponse(savedTask);
     }
     
-    public void deleteTask(Long taskId, String performedByUserId) {
+    public void deleteTask(String taskId, String performedByUserId) {
         WorkflowTask task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + taskId));
         
@@ -111,7 +111,7 @@ public class TaskService {
         
         // Audit log
         if (performedByUserId != null) {
-            auditLogService.logAction("TASK", String.valueOf(taskId), "DELETE", Long.parseLong(performedByUserId));
+            auditLogService.logAction("TASK", taskId, "DELETE", performedByUserId);
         }
     }
     
@@ -120,7 +120,7 @@ public class TaskService {
                 task.getTaskId(),
                 String.valueOf(task.getWorkflow().getWorkflowId()),
                 task.getTaskName(),
-                task.getAssignedTo() != null ? String.valueOf(task.getAssignedTo().getUserId()) : null,
+                task.getAssignedTo() != null ? task.getAssignedTo().getUserId().toString() : null,
                 task.getAssignedTo() != null ? task.getAssignedTo().getUsername() : null,
                 task.getStepOrder(),
                 task.getStatus().name(),
@@ -143,7 +143,7 @@ public class TaskService {
                 approval.getApprovalId(),
                 approval.getTask().getTaskId(),
                 approval.getTask().getTaskName(),
-                approval.getApprovedBy().getUserId(),
+                approval.getApprovedBy().getUserId().toString(),
                 approval.getApprovedBy().getUsername(),
                 approval.getApprovalStatus().name(),
                 approval.getComments(),

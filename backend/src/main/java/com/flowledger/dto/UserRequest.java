@@ -20,16 +20,15 @@ public class UserRequest {
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
     
-    @NotNull(message = "Role ID is required")
-    private Long roleId;
+    private String roleName;
     
     public UserRequest() {}
     
-    public UserRequest(String username, String email, String password, Long roleId) {
+    public UserRequest(String username, String email, String password, String roleName) {
         this.username = username;
         this.email = email;
         this.password = password;
-        this.roleId = roleId;
+        this.roleName = roleName;
     }
     
     public String getUsername() {
@@ -56,11 +55,11 @@ public class UserRequest {
         this.password = password;
     }
     
-    public Long getRoleId() {
-        return roleId;
+    public String getRoleName() {
+        return roleName;
     }
     
-    public void setRoleId(Long roleId) {
-        this.roleId = roleId;
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
     }
 }

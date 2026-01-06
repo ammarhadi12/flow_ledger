@@ -8,10 +8,10 @@ import java.time.LocalDateTime;
 public class ApprovalResponse {
     
     @NotNull(message = "Approval ID is required")
-    private Long approvalId;
+    private String approvalId;
     
     @NotNull(message = "Task ID is required")
-    private Long taskId;
+    private String taskId;
     
     @NotNull(message = "Task name is required")
     private String taskName;
@@ -38,7 +38,7 @@ public class ApprovalResponse {
         this.error = error;
     }
     
-    public ApprovalResponse(Long approvalId, Long taskId, String taskName, String approvedBy,
+    public ApprovalResponse(String approvalId, String taskId, String taskName, String approvedBy,
                            String approvedByUsername, String approvalStatus, String comments,
                            LocalDateTime approvedAt) {
         this.approvalId = approvalId;
@@ -52,19 +52,19 @@ public class ApprovalResponse {
     }
     
     // Getters and Setters
-    public Long getApprovalId() {
+    public String getApprovalId() {
         return approvalId;
     }
     
-    public void setApprovalId(Long approvalId) {
+    public void setApprovalId(String approvalId) {
         this.approvalId = approvalId;
     }
     
-    public Long getTaskId() {
+    public String getTaskId() {
         return taskId;
     }
     
-    public void setTaskId(Long taskId) {
+    public void setTaskId(String taskId) {
         this.taskId = taskId;
     }
     

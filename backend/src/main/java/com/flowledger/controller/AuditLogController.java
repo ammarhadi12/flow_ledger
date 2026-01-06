@@ -30,7 +30,7 @@ public class AuditLogController {
     
     @GetMapping("/user/{userId}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
-    public ResponseEntity<List<AuditLog>> getAuditLogsByUser(@PathVariable Long userId) {
+    public ResponseEntity<List<AuditLog>> getAuditLogsByUser(@PathVariable String userId) {
         try {
             List<AuditLog> auditLogs = auditLogService.getAuditLogsByUser(userId);
             return ResponseEntity.ok(auditLogs);

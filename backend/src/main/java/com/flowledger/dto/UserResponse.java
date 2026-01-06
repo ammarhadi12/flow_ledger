@@ -23,7 +23,7 @@ public class UserResponse {
     private String role;
     
     @NotNull(message = "Role ID is required")
-    private Long roleId;
+    private String roleId;
     
     @NotNull(message = "Created date is required")
     private LocalDateTime createdAt;
@@ -36,7 +36,7 @@ public class UserResponse {
         this.error = error;
     }
 
-    public UserResponse(String userId, String username, String email, String role, Long roleId, LocalDateTime createdAt) {
+    public UserResponse(String userId, String username, String email, String role, String roleId, LocalDateTime createdAt) {
         this.userId = userId;
         this.username = username;
         this.email = email;
@@ -77,11 +77,11 @@ public class UserResponse {
         this.role = role;
     }
     
-    public Long getRoleId() {
+    public String getRoleId() {
         return roleId;
     }
     
-    public void setRoleId(Long roleId) {
+    public void setRoleId(String roleId) {
         this.roleId = roleId;
     }
     

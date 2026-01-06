@@ -9,7 +9,7 @@ import java.util.List;
 public class TaskResponse {
     
     @NotNull(message = "Task ID is required")
-    private Long taskId;
+    private String taskId;
     
     @NotNull(message = "Workflow ID is required")
     private String workflowId;
@@ -42,7 +42,7 @@ public class TaskResponse {
         this.error = error;
     }
 
-    public TaskResponse(Long taskId, String workflowId, String taskName, String assignedTo, 
+    public TaskResponse(String taskId, String workflowId, String taskName, String assignedTo, 
                        String assignedToUsername, Integer stepOrder, String status,
                        LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.taskId = taskId;
@@ -57,11 +57,11 @@ public class TaskResponse {
     }
     
     // Getters and Setters
-    public Long getTaskId() {
+    public String getTaskId() {
         return taskId;
     }
     
-    public void setTaskId(Long taskId) {
+    public void setTaskId(String taskId) {
         this.taskId = taskId;
     }
     

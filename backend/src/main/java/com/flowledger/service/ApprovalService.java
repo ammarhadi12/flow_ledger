@@ -30,13 +30,13 @@ public class ApprovalService {
     @Autowired
     private AuditLogService auditLogService;
     
-    public ApprovalResponse approveTask(Long taskId, String comments, Long approvedByUserId) {
+    public ApprovalResponse approveTask(String taskId, String comments, String approvedByUserId) {
         // Get the task
         WorkflowTask task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + taskId));
         
         // Get the approver
-        User approver = userRepository.findById(String.valueOf(approvedByUserId))
+        User approver = userRepository.findById(approvedByUserId)
                 .orElseThrow(() -> new RuntimeException("Approver not found with id: " + approvedByUserId));
         
         // Create approval record
@@ -55,13 +55,13 @@ public class ApprovalService {
         return convertToApprovalResponse(savedApproval);
     }
     
-    public ApprovalResponse rejectTask(Long taskId, String comments, Long rejectedByUserId) {
+    public ApprovalResponse rejectTask(String taskId, String comments, String rejectedByUserId) {
         // Get the task
         WorkflowTask task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + taskId));
         
         // Get the approver
-        User approver = userRepository.findById(String.valueOf(rejectedByUserId))
+        User approver = userRepository.findById(rejectedByUserId)
                 .orElseThrow(() -> new RuntimeException("Approver not found with id: " + rejectedByUserId));
         
         // Create approval record
@@ -81,7 +81,7 @@ public class ApprovalService {
     }
     
     @Transactional(readOnly = true)
-    public List<ApprovalResponse> getApprovalsByTask(Long taskId) {
+    public List<ApprovalResponse> getApprovalsByTask(String taskId) {
         return approvalRepository.findByTaskId(taskId).stream()
                 .map(this::convertToApprovalResponse)
                 .collect(Collectors.toList());
@@ -102,7 +102,7 @@ public class ApprovalService {
     }
     
     @Transactional(readOnly = true)
-    public ApprovalResponse getApprovalById(Long approvalId) {
+    public ApprovalResponse getApprovalById(String approvalId) {
         Approval approval = approvalRepository.findById(approvalId)
                 .orElseThrow(() -> new RuntimeException("Approval not found with id: " + approvalId));
         return convertToApprovalResponse(approval);
@@ -113,7 +113,7 @@ public class ApprovalService {
                 approval.getApprovalId(),
                 approval.getTask().getTaskId(),
                 approval.getTask().getTaskName(),
-                approval.getApprovedBy().getUserId(),
+                approval.getApprovedBy().getUserId().toString(),
                 approval.getApprovedBy().getUsername(),
                 approval.getApprovalStatus().name(),
                 approval.getComments(),
